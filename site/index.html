@@ -581,7 +581,7 @@ function applyLang(lang) {
 }
 const guess = (() => {
   try { const s = localStorage.getItem('notely_lang'); if (s) return s; } catch (e) {}
-  return (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+  return 'zh'; // 默认中文；用户手动切换后由 localStorage 记住
 })();
 applyLang(guess);
 document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => applyLang(b.dataset.lang)));

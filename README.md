@@ -167,7 +167,7 @@ https://github.com/ghostcode/notely/releases/download/v1.0.0/Notely-Portable-1.0
 
 ## 宣传页与部署
 
-`site/index.html` 是单文件宣传页：内联 CSS / JS / SVG 图标，无外部依赖；中英双语切换（`localStorage: notely_lang`，首次按浏览器语言判定）、深浅主题切换（`notely_theme`）、响应式布局。下载按钮指向 GitHub Releases 外链。
+`site/index.html` 是单文件宣传页：内联 CSS / JS / SVG 图标，无外部依赖；中英双语切换（默认中文，`localStorage: notely_lang` 记住手动选择）、深浅主题切换（`notely_theme`）、响应式布局。下载按钮指向 GitHub Releases 外链。
 
 本地预览：
 
