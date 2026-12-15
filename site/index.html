@@ -409,28 +409,28 @@ footer { padding:44px 0; }
         <h2 data-i18n="dl.title"></h2>
         <p data-i18n="dl.desc"></p>
       </div>
-      <!-- 下载链接指向 GitHub Releases（tag v1.0.0），附件名需与 site/downloads/ 内文件名一致 -->
+      <!-- 下载链接指向站点自身的 downloads/ 目录；升级客户端时替换该目录下同名文件，并同步下方 RELEASE 版本号/体积 -->
       <div class="dl-grid">
         <div class="dl-card primary reveal">
           <span class="tag" data-i18n="dl.recommend">推荐</span>
-          <div class="dl-top"><div class="dl-icon"><svg class="ic"><use href="#i-package"/></svg></div><div><h3 data-i18n="dl.setup.t">Windows 安装版</h3><div class="sub">NSIS · v1.0.0 · 91.8 MB</div></div></div>
+          <div class="dl-top"><div class="dl-icon"><svg class="ic"><use href="#i-package"/></svg></div><div><h3 data-i18n="dl.setup.t">Windows 安装版</h3><div class="sub" data-i18n="dl.setup.sub">NSIS · v1.0.0 · 91.8 MB</div></div></div>
           <ul class="dl-list">
             <li><svg class="ic"><use href="#i-check"/></svg><span data-i18n="dl.setup.l1">可选择安装目录，自动创建桌面与开始菜单快捷方式</span></li>
             <li><svg class="ic"><use href="#i-check"/></svg><span data-i18n="dl.setup.l2">支持开机自启，日常使用最省心</span></li>
             <li><svg class="ic"><use href="#i-check"/></svg><span data-i18n="dl.setup.l3">内置系统托盘与全局快捷键</span></li>
           </ul>
-          <a class="btn btn-primary dl-btn" href="https://github.com/ghostcode/notely/releases/download/v1.0.0/Notely-Setup-1.0.0.exe"><svg class="ic"><use href="#i-download"/></svg><span data-i18n="dl.setup.btn">下载安装版</span></a>
-          <div class="dl-foot" data-i18n="dl.file">Notely-Setup-1.0.0.exe · 91.8 MB</div>
+          <a class="btn btn-primary dl-btn" href="./downloads/Notely-Setup.exe" download><svg class="ic"><use href="#i-download"/></svg><span data-i18n="dl.setup.btn">下载安装版</span></a>
+          <div class="dl-foot" data-i18n="dl.file">Notely-Setup.exe · 91.8 MB</div>
         </div>
         <div class="dl-card reveal">
-          <div class="dl-top"><div class="dl-icon"><svg class="ic"><use href="#i-bolt"/></svg></div><div><h3 data-i18n="dl.portable.t">Windows 便携版</h3><div class="sub">Portable · v1.0.0 · 84.3 MB</div></div></div>
+          <div class="dl-top"><div class="dl-icon"><svg class="ic"><use href="#i-bolt"/></svg></div><div><h3 data-i18n="dl.portable.t">Windows 便携版</h3><div class="sub" data-i18n="dl.portable.sub">Portable · v1.0.0 · 84.3 MB</div></div></div>
           <ul class="dl-list">
             <li><svg class="ic"><use href="#i-check"/></svg><span data-i18n="dl.portable.l1">免安装，双击即用，可放在 U 盘随身携带</span></li>
             <li><svg class="ic"><use href="#i-check"/></svg><span data-i18n="dl.portable.l2">不写注册表，卸载只需删除文件</span></li>
             <li><svg class="ic"><use href="#i-check"/></svg><span data-i18n="dl.portable.l3">功能与安装版完全一致</span></li>
           </ul>
-          <a class="btn btn-ghost dl-btn" href="https://github.com/ghostcode/notely/releases/download/v1.0.0/Notely-Portable-1.0.0.exe"><svg class="ic"><use href="#i-download"/></svg><span data-i18n="dl.portable.btn">下载便携版</span></a>
-          <div class="dl-foot" data-i18n="dl.file2">Notely-Portable-1.0.0.exe · 84.3 MB</div>
+          <a class="btn btn-ghost dl-btn" href="./downloads/Notely-Portable.exe" download><svg class="ic"><use href="#i-download"/></svg><span data-i18n="dl.portable.btn">下载便携版</span></a>
+          <div class="dl-foot" data-i18n="dl.file2">Notely-Portable.exe · 84.3 MB</div>
         </div>
       </div>
       <div class="dl-note reveal"><svg class="ic"><use href="#i-info"/></svg><span data-i18n="dl.note"></span></div>
@@ -489,24 +489,26 @@ const I18N = {
     'f6.t': '深浅主题与离线可用', 'f6.d': 'Electron 桌面端与 PWA 网页端共用一套代码，数据存于本地 IndexedDB，断网照样写。',
     'dl.eyebrow': '下载 Notely',
     'dl.title': '选一个适合你的版本',
-    'dl.desc': '当前版本 v1.0.0，Windows x64，完全免费，无账号、无广告、无云端上传。',
+    'dl.desc': R => `当前版本 ${R.tag}，Windows x64，完全免费，无账号、无广告、无云端上传。`,
     'dl.recommend': '推荐',
     'dl.setup.t': 'Windows 安装版',
+    'dl.setup.sub': R => `NSIS · ${R.tag} · ${fmtSize(R.setup.size)}`,
     'dl.setup.l1': '可选择安装目录，自动创建桌面与开始菜单快捷方式',
     'dl.setup.l2': '支持开机自启，日常使用最省心',
     'dl.setup.l3': '内置系统托盘与全局快捷键',
     'dl.setup.btn': '下载安装版',
-    'dl.file': 'Notely-Setup-1.0.0.exe · 91.8 MB',
+    'dl.file': R => `${R.setup.name} · ${fmtSize(R.setup.size)}`,
     'dl.portable.t': 'Windows 便携版',
+    'dl.portable.sub': R => `Portable · ${R.tag} · ${fmtSize(R.portable.size)}`,
     'dl.portable.l1': '免安装，双击即用，可放在 U 盘随身携带',
     'dl.portable.l2': '不写注册表，卸载只需删除文件',
     'dl.portable.l3': '功能与安装版完全一致',
     'dl.portable.btn': '下载便携版',
-    'dl.file2': 'Notely-Portable-1.0.0.exe · 84.3 MB',
-    'dl.note': '安装提示：安装包托管于本项目的 GitHub Releases（v1.0.0）。应用暂未配置代码签名证书，Windows 首次运行可能弹出 SmartScreen 提示，选择「更多信息 → 仍要运行」即可。请仅从官方 Releases 页面下载安装包。',
-    'dl.req': '系统要求：Windows 10 及以上（64 位） · 约 200 MB 可用磁盘空间',
+    'dl.file2': R => `${R.portable.name} · ${fmtSize(R.portable.size)}`,
+    'dl.note': R => `安装提示：安装包随本站提供，位于 downloads 目录（${R.tag}）。应用暂未配置代码签名证书，Windows 首次运行可能弹出 SmartScreen 提示，选择「更多信息 → 仍要运行」即可。请仅从本站下载安装包。`,
+    'dl.req': R => '系统要求：Windows 10 及以上（64 位） · 约 200 MB 可用磁盘空间' + (R.date ? ` · 更新于 ${R.date}` : ''),
     'foot.slogan': '想到就记，简单管理。',
-    'foot.ver': 'v1.0.0 · © 2026'
+    'foot.ver': R => `${R.tag} · © 2026`
   },
   en: {
     'doc.title': 'Notely — Capture thoughts, simply',
@@ -541,39 +543,56 @@ const I18N = {
     'f6.t': 'Themes & offline ready', 'f6.d': 'One codebase powers both the Electron desktop app and the PWA. Data lives in local IndexedDB, so it works with no network.',
     'dl.eyebrow': 'GET NOTELY',
     'dl.title': 'Pick the version that fits',
-    'dl.desc': 'Current release v1.0.0 for Windows x64. Completely free — no account, no ads, no cloud uploads.',
+    'dl.desc': R => `Latest release ${R.tag} for Windows x64. Completely free — no account, no ads, no cloud uploads.`,
     'dl.recommend': 'Recommended',
     'dl.setup.t': 'Windows installer',
+    'dl.setup.sub': R => `NSIS · ${R.tag} · ${fmtSize(R.setup.size)}`,
     'dl.setup.l1': 'Choose the install folder; desktop and Start menu shortcuts created automatically',
     'dl.setup.l2': 'Launch on startup for everyday use',
     'dl.setup.l3': 'System tray and global hotkeys included',
     'dl.setup.btn': 'Download installer',
-    'dl.file': 'Notely-Setup-1.0.0.exe · 91.8 MB',
+    'dl.file': R => `${R.setup.name} · ${fmtSize(R.setup.size)}`,
     'dl.portable.t': 'Windows portable',
+    'dl.portable.sub': R => `Portable · ${R.tag} · ${fmtSize(R.portable.size)}`,
     'dl.portable.l1': 'No installation — double-click to run, carry it on a USB drive',
     'dl.portable.l2': 'No registry entries; delete the file to uninstall',
     'dl.portable.l3': 'Exactly the same features as the installer',
     'dl.portable.btn': 'Download portable',
-    'dl.file2': 'Notely-Portable-1.0.0.exe · 84.3 MB',
-    'dl.note': 'Note: installers are hosted on this project\'s GitHub Releases (v1.0.0). The app is not code-signed, so Windows SmartScreen may warn on first run — choose "More info → Run anyway". Only download installers from the official Releases page.',
-    'dl.req': 'Requires: Windows 10 or later (64-bit) · about 200 MB free disk space',
+    'dl.file2': R => `${R.portable.name} · ${fmtSize(R.portable.size)}`,
+    'dl.note': R => `Note: installers are served from this site's downloads directory (${R.tag}). The app is not code-signed, so Windows SmartScreen may warn on first run — choose "More info → Run anyway". Only download installers from this site.`,
+    'dl.req': R => 'Requires: Windows 10 or later (64-bit) · about 200 MB free disk space' + (R.date ? ` · Updated ${R.date}` : ''),
     'foot.slogan': 'Capture thoughts, simply.',
-    'foot.ver': 'v1.0.0 · © 2026'
+    'foot.ver': R => `${R.tag} · © 2026`
   }
 };
 
+/* ---------- 客户端版本信息（升级时改这里） ---------- */
+const fmtSize = b => (b / 1e6).toFixed(1) + ' MB';
+const RELEASE = {
+  tag: 'v1.0.0',
+  date: null, // 如需显示「更新于」，填入 YYYY-MM-DD
+  setup:    { name: 'Notely-Setup.exe',    size: 91780736 },
+  portable: { name: 'Notely-Portable.exe', size: 84320253 }
+};
+
 /* ---------- 语言切换 ---------- */
+let currentLang = 'zh';
+function tr(key) {
+  const v = (I18N[currentLang] || I18N.zh)[key];
+  return typeof v === 'function' ? v(RELEASE) : v;
+}
 function applyLang(lang) {
   const d = I18N[lang] || I18N.zh;
+  currentLang = lang;
   document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
   document.title = d['doc.title'];
   document.querySelector('meta[name="description"]').setAttribute('content', d['doc.desc']);
   document.querySelectorAll('[data-i18n]').forEach(el => {
-    const v = d[el.dataset.i18n];
+    const v = tr(el.dataset.i18n);
     if (v !== undefined) el.textContent = v;
   });
   document.querySelectorAll('[data-i18n-html]').forEach(el => {
-    const v = d[el.dataset.i18nHtml];
+    const v = tr(el.dataset.i18nHtml);
     if (v !== undefined) el.innerHTML = v;
   });
   document.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('on', b.dataset.lang === lang));
@@ -585,6 +604,9 @@ const guess = (() => {
 })();
 applyLang(guess);
 document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => applyLang(b.dataset.lang)));
+
+/* ---------- 下载 ---------- */
+// 两个按钮直接指向站点 downloads/ 目录，随页面一起部署，不依赖任何外部 API
 
 /* ---------- 主题切换 ---------- */
 function applyTheme(t) {

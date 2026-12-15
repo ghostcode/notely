@@ -13,6 +13,4 @@ gen_icon.py
 /.workbuddy
 /dist-build
 /dist-new
-# 宣传页下载文件（大体积安装包，由 dist/ 复制而来，不入库）
-/site/downloads/
 /dist-final

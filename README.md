@@ -149,25 +149,27 @@ v1.0.0 提供两种 Windows 版本：
 
 | 版本 | 文件 | 大小 | 说明 |
 |---|---|---|---|
-| 安装版（推荐） | `Notely-Setup-1.0.0.exe` | 约 91.8 MB | NSIS，可选安装目录、桌面与开始菜单快捷方式、开机自启 |
-| 便携版 | `Notely-Portable-1.0.0.exe` | 约 84.3 MB | 免安装，不写注册表，可放 U 盘 |
+| 安装版（推荐） | `Notely-Setup.exe` | 约 91.8 MB | NSIS，可选安装目录、桌面与开始菜单快捷方式、开机自启 |
+| 便携版 | `Notely-Portable.exe` | 约 84.3 MB | 免安装，不写注册表，可放 U 盘 |
 
-安装包托管在 **GitHub Releases**（tag `v1.0.0`）：
+安装包随宣传页一起部署在站点的 `downloads/` 目录下，下载按钮使用相对路径：
 
 ```
-https://github.com/ghostcode/notely/releases/download/v1.0.0/Notely-Setup-1.0.0.exe
-https://github.com/ghostcode/notely/releases/download/v1.0.0/Notely-Portable-1.0.0.exe
+./downloads/Notely-Setup.exe
+./downloads/Notely-Portable.exe
 ```
 
-> 应用暂未配置代码签名证书，Windows 首次运行可能弹出 SmartScreen 提示，选择「更多信息 → 仍要运行」即可。请仅从官方 Releases 页面下载安装包。
+> 应用暂未配置代码签名证书，Windows 首次运行可能弹出 SmartScreen 提示，选择「更多信息 → 仍要运行」即可。请仅从本站下载安装包。
 >
-> 发布流程：本地 `npm run dist:win` → 把 `dist/` 下两个 exe 复制到 `site/downloads/`（改用 ASCII 文件名）→ 在 GitHub 创建 tag `v1.0.0` 的 Release 并上传这两个附件。附件名必须与宣传页链接一致。
+> 升级客户端：本地 `npm run dist:win` → 把 `dist/` 下两个 exe 复制到 `site/downloads/`，覆盖同名文件（`Notely-Setup.exe` / `Notely-Portable.exe`）→ 同步修改 `site/index.html` 脚本顶部的 `RELEASE` 常量（`tag`、两个 `size`，可选 `date`）→ 提交并重新部署。文件名保持不变，页面无需改链接。
 
 ---
 
 ## 宣传页与部署
 
-`site/index.html` 是单文件宣传页：内联 CSS / JS / SVG 图标，无外部依赖；中英双语切换（默认中文，`localStorage: notely_lang` 记住手动选择）、深浅主题切换（`notely_theme`）、响应式布局。下载按钮指向 GitHub Releases 外链。
+`site/index.html` 是单文件宣传页：内联 CSS / JS / SVG 图标，无外部依赖；中英双语切换（默认中文，`localStorage: notely_lang` 记住手动选择）、深浅主题切换（`notely_theme`）、响应式布局。
+
+**下载指向站点自身**：两个按钮用相对路径指向 `site/downloads/` 下的同名 exe，随页面一起部署，不依赖任何外部 API 或对象存储。版本号、体积与更新日期集中在脚本顶部的 `RELEASE` 常量，字典里相关文案是读取该常量的函数，中英双语共用一份数据。
 
 本地预览：
 
@@ -180,9 +182,9 @@ python -m http.server 8123 -d site
 
 1. 把仓库推送到 GitHub / GitLab / Bitbucket；
 2. Import Project，**Root Directory 填 `site`**，Framework Preset 选 Other；
-3. `site/vercel.json` 声明纯静态，`site/.vercelignore` 排除 `downloads/`，因此只上传约 40KB 页面文件。
+3. `site/vercel.json` 声明纯静态；`site/.vercelignore` 不排除任何文件，确保 `downloads/` 随页面一起上传。
 
-安装包**不随站点部署**，由 GitHub Releases 托管：既避开 Vercel Hobby 的 100 MB 源文件上传上限，也不消耗其 100 GB/月带宽额度。
+安装包**随站点部署**（合计约 168 MB），因此 `site/downloads/` 不能被 `.gitignore` 或 `.vercelignore` 排除。需注意两点：GitHub 单文件上限 100 MB（当前两个 exe 均低于该值，但会触发大文件警告），以及 Vercel Hobby 的 100 GB/月带宽——按每次约 90 MB 计算，约 1100 次下载即耗尽当月额度。若后续下载量增大，建议改用 Git LFS 或把安装包迁到对象存储 / GitHub Releases。
 
 ---
 
