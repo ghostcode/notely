@@ -1,0 +1,59 @@
+{
+  "name": "notely",
+  "version": "1.0.0",
+  "description": "Notely 轻记 - 想到就记，简单管理的极简便签应用（PWA / Electron 双端）",
+  "main": "./out/main/index.js",
+  "author": "",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "watch": "node scripts/watch.mjs",
+    "preview": "electron-vite preview",
+    "dist": "electron-vite build && electron-builder",
+    "dist:win": "electron-vite build && electron-builder --win",
+    "dist:dir": "electron-vite build && electron-builder --dir",
+    "postinstall": "electron-builder install-app-deps"
+  },
+  "dependencies": {
+    "localforage": "^1.10.0",
+    "marked": "^15.0.7",
+    "dompurify": "^3.2.4"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.11",
+    "@vitejs/plugin-vue": "^5.2.4",
+    "electron": "^35.2.1",
+    "electron-builder": "^26.0.12",
+    "electron-vite": "^3.1.0",
+    "tailwindcss": "^4.1.11",
+    "vite": "^6.3.5",
+    "vue": "^3.5.17"
+  },
+  "build": {
+    "appId": "com.notely.app",
+    "productName": "Notely",
+    "copyright": "Copyright © 2026",
+    "files": ["out/**/*", "resources/**/*"],
+    "directories": {
+      "output": "dist",
+      "buildResources": "resources"
+    },
+    "win": {
+      "icon": "resources/icon.ico",
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "轻记"
+    },
+    "portable": {
+      "artifactName": "Notely-轻记-便携版-${version}.exe"
+    }
+  }
+}

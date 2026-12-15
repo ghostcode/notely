@@ -1,0 +1,15 @@
+node_modules/
+out/
+dist/
+.playwright-cli/
+*.log
+.DS_Store
+Thumbs.db
+
+# 本地临时/截图文件
+*.yml
+app-preview.png
+gen_icon.py
+/.workbuddy
+/dist-build
+/dist-new

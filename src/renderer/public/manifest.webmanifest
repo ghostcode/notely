@@ -1,0 +1,12 @@
+{
+  "name": "轻记 Notely",
+  "short_name": "轻记",
+  "description": "想到就记，简单管理 — 极简便签应用",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1e1e2e",
+  "theme_color": "#5b9bf8",
+  "icons": [
+    { "src": "/icon.png", "sizes": "256x256", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
