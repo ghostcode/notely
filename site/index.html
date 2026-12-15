@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#4c8dff" />
+<meta name="description" content="Notely 轻记 — 想到就记，简单管理的极简桌面便签。Markdown 实时预览、待办清单、文件夹与标签、深浅主题，Windows 免费下载。" />
+<link rel="icon" href="./icon.png" />
+<title>Notely 轻记 — 想到就记，简单管理</title>
+<style>
+/* ============================================================
+   Notely 宣传页 · 蓝色极简实色设计系统（与 App 一致）
+   ============================================================ */
+:root {
+  --bg: #f7f9fd;
+  --surface: #ffffff;
+  --surface-2: #f7f9fc;
+  --surface-3: #f0f4f9;
+  --text: #1b2430;
+  --text-2: #5b6879;
+  --text-3: #94a1b5;
+  --border: #e6ebf2;
+  --border-strong: #d5dde8;
+  --accent: #4c8dff;
+  --accent-hover: #3b7bef;
+  --accent-soft: #eaf1ff;
+  --accent-ring: rgba(76,141,255,.18);
+  --success: #2fa97a;
+  --shadow-sm: 0 1px 2px rgba(20,38,70,.05), 0 1px 3px rgba(20,38,70,.04);
+  --shadow-md: 0 4px 14px rgba(20,38,70,.07), 0 2px 4px rgba(20,38,70,.04);
+  --shadow-lg: 0 18px 50px rgba(16,32,64,.14), 0 4px 12px rgba(16,32,64,.06);
+  --shadow-pop: 0 26px 70px rgba(16,32,64,.20);
+  --r-sm: 8px; --r-md: 12px; --r-lg: 16px; --r-xl: 22px;
+  --ease: cubic-bezier(.22,.61,.36,1);
+  --blue-soft: #eaf1ff;
+}
+:root[data-theme="dark"] {
+  --bg: #10141d;
+  --surface: #1a1f2a;
+  --surface-2: #202634;
+  --surface-3: #262d3d;
+  --text: #e7ebf3;
+  --text-2: #a3aec1;
+  --text-3: #6d7789;
+  --border: #2a3140;
+  --border-strong: #384153;
+  --accent: #5b9bff;
+  --accent-hover: #6fa9ff;
+  --accent-soft: #1d2b44;
+  --accent-ring: rgba(91,155,255,.22);
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.3);
+  --shadow-md: 0 6px 18px rgba(0,0,0,.34);
+  --shadow-lg: 0 20px 54px rgba(0,0,0,.5);
+  --shadow-pop: 0 26px 76px rgba(0,0,0,.6);
+  --blue-soft: #1d2b44;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body {
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Helvetica Neue",sans-serif;
+  background:
+    radial-gradient(1100px 560px at 8% -8%, var(--accent-soft), transparent 62%),
+    radial-gradient(900px 500px at 100% 8%, rgba(76,141,255,.06), transparent 60%),
+    var(--bg);
+  color:var(--text); font-size:15px; line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+  transition:background-color .3s var(--ease), color .3s var(--ease);
+}
+a { color:inherit; text-decoration:none; }
+button { font:inherit; cursor:pointer; border:none; background:none; color:inherit; }
+.ic { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+.wrap { width:min(1160px, 92vw); margin:0 auto; }
+
+/* ---------- 顶栏 ---------- */
+header {
+  position:sticky; top:0; z-index:50;
+  background:color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+}
+.nav { height:68px; display:flex; align-items:center; gap:28px; }
+.brand { display:flex; align-items:center; gap:10px; font-weight:700; font-size:17px; letter-spacing:.2px; margin-right:auto; }
+.brand-mark {
+  width:32px; height:32px; border-radius:9px; display:grid; place-items:center;
+  background:linear-gradient(145deg,#6ba4ff,#4c8dff); color:#fff;
+  box-shadow:0 4px 12px var(--accent-ring);
+}
+.brand-mark .ic { width:18px; height:18px; stroke-width:2; }
+.brand small { font-weight:500; color:var(--text-3); font-size:13px; margin-left:2px; }
+.nav-links { display:flex; gap:26px; font-size:14px; color:var(--text-2); }
+.nav-links a { transition:color .2s; }
+.nav-links a:hover { color:var(--accent); }
+.nav-tools { display:flex; align-items:center; gap:10px; }
+.seg { display:flex; background:var(--surface-3); border:1px solid var(--border); border-radius:9px; padding:3px; gap:2px; }
+.seg button { padding:4px 11px; border-radius:6px; font-size:12px; font-weight:600; color:var(--text-2); transition:.2s var(--ease); }
+.seg button.on { background:var(--surface); color:var(--accent); box-shadow:var(--shadow-sm); }
+.icon-btn { width:34px; height:34px; border-radius:9px; display:grid; place-items:center; border:1px solid var(--border); background:var(--surface); color:var(--text-2); transition:.2s var(--ease); }
+.icon-btn:hover { color:var(--accent); border-color:var(--accent); transform:translateY(-1px); }
+
+/* ---------- 通用 ---------- */
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:12px 22px; border-radius:11px; font-weight:600; font-size:14px; transition:.22s var(--ease); white-space:nowrap; }
+.btn-primary { background:var(--accent); color:#fff; box-shadow:0 6px 18px var(--accent-ring); }
+.btn-primary:hover { background:var(--accent-hover); transform:translateY(-2px); box-shadow:0 10px 24px var(--accent-ring); }
+.btn-ghost { border:1px solid var(--border-strong); background:var(--surface); color:var(--text-2); }
+.btn-ghost:hover { color:var(--accent); border-color:var(--accent); transform:translateY(-2px); }
+.eyebrow { display:inline-flex; align-items:center; gap:7px; padding:5px 13px; border-radius:99px; background:var(--accent-soft); color:var(--accent); font-size:12px; font-weight:600; letter-spacing:.4px; }
+.eyebrow .dot { width:6px; height:6px; border-radius:50%; background:var(--accent); }
+section { padding:88px 0; }
+.sec-head { text-align:center; max-width:640px; margin:0 auto 52px; }
+.sec-head h2 { font-size:clamp(26px,3.4vw,36px); letter-spacing:-.6px; line-height:1.3; margin:16px 0 12px; }
+.sec-head p { color:var(--text-2); font-size:15px; }
+
+/* ---------- Hero ---------- */
+.hero { padding:76px 0 92px; }
+.hero-grid { display:grid; grid-template-columns:1fr 1.08fr; gap:64px; align-items:center; }
+.hero h1 { font-size:clamp(34px,4.6vw,54px); line-height:1.2; letter-spacing:-1.6px; margin:22px 0 18px; font-weight:750; }
+.hero h1 em { font-style:normal; color:var(--accent); }
+.hero .lead { font-size:16px; color:var(--text-2); max-width:470px; line-height:1.85; }
+.hero-actions { display:flex; gap:12px; margin:32px 0 22px; flex-wrap:wrap; }
+.hero-meta { display:flex; gap:20px; flex-wrap:wrap; font-size:12.5px; color:var(--text-3); }
+.hero-meta span { display:inline-flex; align-items:center; gap:6px; }
+.hero-meta .ic { width:15px; height:15px; color:var(--success); stroke-width:2.2; }
+
+/* ---------- 应用预览窗（纯 CSS 绘制） ---------- */
+.preview { position:relative; }
+.preview::before {
+  content:""; position:absolute; inset:-30px -10px 10px 30px; border-radius:30px;
+  background:linear-gradient(140deg, rgba(76,141,255,.16), rgba(76,141,255,.02)); filter:blur(36px); z-index:0;
+}
+.pw {
+  position:relative; z-index:1; border-radius:var(--r-xl); overflow:hidden;
+  background:var(--surface); border:1px solid var(--border); box-shadow:var(--shadow-pop);
+  transform:perspective(1600px) rotateY(-3deg) rotateX(1deg);
+  transition:transform .5s var(--ease);
+}
+.pw:hover { transform:perspective(1600px) rotateY(0deg); }
+.pw-title { height:38px; display:flex; align-items:center; padding:0 14px; background:var(--surface-2); border-bottom:1px solid var(--border); gap:7px; }
+.pw-dots { display:flex; gap:6px; margin-right:10px; }
+.pw-dots i { width:9px; height:9px; border-radius:50%; display:block; }
+.pw-title .pw-name { flex:1; text-align:center; font-size:11px; color:var(--text-3); font-weight:600; letter-spacing:.3px; }
+.pw-title .ic { width:13px; height:13px; color:var(--text-3); }
+.pw-body { display:flex; height:344px; }
+.pw-side { width:158px; flex:none; padding:14px 10px; background:var(--surface-2); border-right:1px solid var(--border); }
+.pw-side-brand { display:flex; align-items:center; gap:7px; font-weight:700; font-size:12px; padding:0 6px 12px; }
+.pw-side-brand i { width:19px; height:19px; border-radius:6px; background:var(--accent); display:grid; place-items:center; }
+.pw-side-brand i .ic { width:11px; height:11px; color:#fff; stroke-width:2.2; }
+.pw-new { display:flex; align-items:center; justify-content:center; gap:6px; height:30px; border-radius:8px; background:var(--accent); color:#fff; font-size:11px; font-weight:600; margin-bottom:12px; }
+.pw-new .ic { width:13px; height:13px; stroke-width:2.2; }
+.pw-search { display:flex; align-items:center; gap:6px; height:28px; border-radius:7px; background:var(--surface); border:1px solid var(--border); padding:0 8px; color:var(--text-3); font-size:10px; margin-bottom:14px; }
+.pw-search .ic { width:12px; height:12px; }
+.pw-label { font-size:9px; color:var(--text-3); padding:0 7px; margin:10px 0 5px; font-weight:600; letter-spacing:.6px; }
+.pw-item { display:flex; align-items:center; gap:8px; height:27px; padding:0 8px; border-radius:7px; font-size:10.5px; color:var(--text-2); }
+.pw-item .ic { width:13px; height:13px; }
+.pw-item.on { background:var(--accent-soft); color:var(--accent); font-weight:600; }
+.pw-item .badge { margin-left:auto; font-size:9px; color:var(--text-3); }
+.pw-main { flex:1; padding:16px 18px; background:var(--surface); overflow:hidden; }
+.pw-toolbar { display:flex; align-items:center; margin-bottom:14px; }
+.pw-toolbar strong { font-size:14px; }
+.pw-toolbar .pw-seg { margin-left:auto; display:flex; gap:4px; background:var(--surface-3); padding:3px; border-radius:7px; }
+.pw-toolbar .pw-seg i { width:20px; height:16px; border-radius:4px; display:grid; place-items:center; }
+.pw-toolbar .pw-seg i .ic { width:11px; height:11px; color:var(--text-3); }
+.pw-toolbar .pw-seg i.on { background:var(--surface); box-shadow:var(--shadow-sm); }
+.pw-toolbar .pw-seg i.on .ic { color:var(--accent); }
+.pw-cards { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+.pw-card { border-radius:10px; padding:11px; height:118px; border:1px solid var(--border); box-shadow:var(--shadow-sm); position:relative; overflow:hidden; }
+.pw-card h4 { font-size:11px; font-weight:700; margin-bottom:7px; }
+.pw-card p { font-size:9.5px; line-height:1.65; color:var(--text-2); }
+.pw-card .todo { display:flex; align-items:center; gap:5px; font-size:9.5px; margin-top:5px; }
+.pw-card .todo i { width:10px; height:10px; border-radius:3px; border:1.4px solid var(--text-3); display:block; flex:none; }
+.pw-card .todo.done i { background:var(--accent); border-color:var(--accent); }
+.pw-card .todo.done { color:var(--text-3); text-decoration:line-through; }
+.pw-card .foot { position:absolute; left:11px; right:11px; bottom:9px; display:flex; align-items:center; gap:5px; font-size:8.5px; color:var(--text-3); }
+.pw-card .chip { padding:2px 6px; border-radius:4px; background:rgba(255,255,255,.6); font-size:8px; }
+.c-blue { background:#e8f1ff; } .c-pink { background:#ffeef3; } .c-green { background:#e8f8f0; }
+.c-yellow { background:#fff6e0; } .c-purple { background:#f2ecff; }
+:root[data-theme="dark"] .c-blue { background:#1d2b44; } :root[data-theme="dark"] .c-pink { background:#3a2530; }
+:root[data-theme="dark"] .c-green { background:#1e3a30; } :root[data-theme="dark"] .c-yellow { background:#3a3220; }
+:root[data-theme="dark"] .c-purple { background:#2e2742; }
+:root[data-theme="dark"] .pw-card .chip { background:rgba(255,255,255,.08); }
+.pw-editor { margin-top:11px; border:1px solid var(--border); border-radius:10px; overflow:hidden; display:flex; height:96px; }
+.pw-editor .ed { flex:1; padding:9px 10px; font-size:9.5px; color:var(--text-2); line-height:1.8; border-right:1px solid var(--border); font-family:ui-monospace,Menlo,Consolas,monospace; }
+.pw-editor .ed b { color:var(--accent); font-weight:600; }
+.pw-editor .pv { flex:1; padding:9px 10px; font-size:9.5px; line-height:1.8; }
+.pw-editor .pv strong { display:block; font-size:11px; margin-bottom:4px; }
+
+/* ---------- 数据条 ---------- */
+.stats { border-top:1px solid var(--border); border-bottom:1px solid var(--border); background:var(--surface); }
+.stats-in { display:grid; grid-template-columns:repeat(4,1fr); padding:30px 0; }
+.stat { text-align:center; border-right:1px solid var(--border); }
+.stat:last-child { border-right:none; }
+.stat b { display:block; font-size:24px; letter-spacing:-.6px; color:var(--accent); }
+.stat span { font-size:12.5px; color:var(--text-3); }
+
+/* ---------- 功能区 ---------- */
+.features { background:var(--bg); }
+.f-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+.f-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--r-lg); padding:26px 24px; box-shadow:var(--shadow-sm); transition:.28s var(--ease); }
+.f-card:hover { transform:translateY(-5px); box-shadow:var(--shadow-lg); border-color:var(--accent); }
+.f-icon { width:42px; height:42px; border-radius:12px; display:grid; place-items:center; background:var(--accent-soft); color:var(--accent); margin-bottom:18px; }
+.f-icon .ic { width:21px; height:21px; }
+.f-card h3 { font-size:16px; margin-bottom:9px; letter-spacing:-.2px; }
+.f-card p { font-size:13.5px; color:var(--text-2); line-height:1.8; }
+.f-card .keys { margin-top:14px; display:flex; gap:6px; flex-wrap:wrap; }
+.f-card kbd { font-family:inherit; font-size:11px; padding:3px 8px; border-radius:6px; background:var(--surface-3); border:1px solid var(--border); color:var(--text-2); }
+
+/* ---------- 下载区 ---------- */
+.download { background:var(--surface-2); border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
+.dl-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:20px; max-width:840px; margin:0 auto; }
+.dl-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--r-xl); padding:30px; box-shadow:var(--shadow-md); transition:.28s var(--ease); position:relative; overflow:hidden; }
+.dl-card:hover { box-shadow:var(--shadow-lg); transform:translateY(-4px); }
+.dl-card.primary { border-color:var(--accent); box-shadow:0 10px 32px var(--accent-ring); }
+.dl-card .tag { position:absolute; top:0; right:0; padding:5px 14px; border-radius:0 var(--r-xl) 0 12px; background:var(--accent); color:#fff; font-size:11px; font-weight:600; }
+.dl-top { display:flex; align-items:center; gap:14px; margin-bottom:18px; }
+.dl-icon { width:48px; height:48px; border-radius:14px; display:grid; place-items:center; background:var(--accent-soft); color:var(--accent); flex:none; }
+.dl-icon .ic { width:24px; height:24px; }
+.dl-top h3 { font-size:18px; letter-spacing:-.3px; }
+.dl-top .sub { font-size:12.5px; color:var(--text-3); }
+.dl-list { list-style:none; margin:0 0 24px; }
+.dl-list li { display:flex; align-items:flex-start; gap:9px; font-size:13px; color:var(--text-2); padding:5px 0; }
+.dl-list .ic { width:15px; height:15px; color:var(--success); stroke-width:2.4; margin-top:4px; }
+.dl-btn { width:100%; }
+.dl-foot { margin-top:9px; text-align:center; font-size:11.5px; color:var(--text-3); }
+.dl-note { max-width:840px; margin:22px auto 0; padding:14px 18px; border-radius:var(--r-md); background:var(--surface-3); border:1px solid var(--border); font-size:12.5px; color:var(--text-2); display:flex; gap:10px; align-items:flex-start; }
+.dl-note .ic { width:17px; height:17px; color:var(--accent); margin-top:2px; flex:none; }
+.dl-req { text-align:center; margin-top:18px; font-size:12.5px; color:var(--text-3); }
+
+/* ---------- 页脚 ---------- */
+footer { padding:44px 0; }
+.foot-in { display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+.foot-in .brand { margin-right:auto; font-size:15px; }
+.foot-in .brand-mark { width:28px; height:28px; border-radius:8px; }
+.foot-in p { font-size:12.5px; color:var(--text-3); }
+.foot-links { display:flex; gap:18px; font-size:12.5px; color:var(--text-2); }
+.foot-links a:hover { color:var(--accent); }
+
+/* ---------- 入场动画 ---------- */
+.reveal { opacity:0; transform:translateY(18px); transition:opacity .6s var(--ease), transform .6s var(--ease); }
+.reveal.in { opacity:1; transform:none; }
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 980px) {
+  .hero-grid { grid-template-columns:1fr; gap:52px; }
+  .hero { padding:56px 0 72px; }
+  .hero .lead { max-width:100%; }
+  .preview { max-width:680px; }
+  .f-grid { grid-template-columns:repeat(2,1fr); }
+  section { padding:68px 0; }
+}
+@media (max-width: 680px) {
+  .nav { height:60px; gap:12px; }
+  .nav-links { display:none; }
+  .brand small { display:none; }
+  .stats-in { grid-template-columns:repeat(2,1fr); gap:22px 0; }
+  .stat:nth-child(2) { border-right:none; }
+  .f-grid, .dl-grid { grid-template-columns:1fr; }
+  .pw-body { height:300px; }
+  .pw-side { width:120px; }
+  .pw-cards { grid-template-columns:repeat(2,1fr); }
+  .pw-card:nth-child(3) { display:none; }
+  .hero-actions .btn { flex:1; }
+  section { padding:56px 0; }
+  .foot-in { flex-direction:column; align-items:flex-start; }
+}
+</style>
+</head>
+<body>
+
+<!-- SVG 图标精灵 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M14 3v6h6"/><path d="M8 13h6M8 17h4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-11"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V5a2 2 0 0 1 2-2h7l9 9-9 9-9-9z"/><circle cx="7.5" cy="7.5" r="1.3"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.5 6 .9-4.3 4.2 1 6-5.4-2.8-5.4 2.8 1-6L3.3 9.4l6-.9z"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 11l5 5 5-5"/><path d="M4 20h16"/></symbol>
+    <symbol id="i-package" viewBox="0 0 24 24"><path d="M12 3l9 4.5v9L12 21l-9-4.5v-9z"/><path d="M3 7.5l9 4.5 9-4.5M12 12v9"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  </defs>
+</svg>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top">
+      <span class="brand-mark"><svg class="ic"><use href="#i-note"/></svg></span>
+      Notely <small data-i18n="brand.sub">轻记</small>
+    </a>
+    <nav class="nav-links">
+      <a href="#features" data-i18n="nav.features">功能</a>
+      <a href="#download" data-i18n="nav.download">下载</a>
+    </nav>
+    <div class="nav-tools">
+      <div class="seg" role="group" aria-label="Language">
+        <button data-lang="zh" class="on">中</button>
+        <button data-lang="en">EN</button>
+      </div>
+      <button class="icon-btn" id="themeBtn" aria-label="Toggle theme"><svg class="ic" id="themeIcon"><use href="#i-moon"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <!-- Hero -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="reveal">
+        <span class="eyebrow"><i class="dot"></i><span data-i18n="hero.eyebrow">极简桌面便签 · 免费下载</span></span>
+        <h1 data-i18n-html="hero.title"></h1>
+        <p class="lead" data-i18n="hero.lead"></p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#download"><svg class="ic"><use href="#i-download"/></svg><span data-i18n="hero.cta">免费下载 Windows 版</span></a>
+          <a class="btn btn-ghost" href="#features"><span data-i18n="hero.cta2">了解功能</span><svg class="ic"><use href="#i-arrow"/></svg></a>
+        </div>
+        <div class="hero-meta">
+          <span><svg class="ic"><use href="#i-check"/></svg><span data-i18n="hero.m1">无需注册 · 数据本地存储</span></span>
+          <span><svg class="ic"><use href="#i-check"/></svg><span data-i18n="hero.m2">离线可用 · 无广告</span></span>
+        </div>
+      </div>
+
+      <div class="preview reveal">
+        <div class="pw">
+          <div class="pw-title">
+            <span class="pw-dots"><i style="background:#ff6b6b"></i><i style="background:#ffc85c"></i><i style="background:#4bd18b"></i></span>
+            <span class="pw-name" data-i18n="pw.titlebar">Notely · 轻记</span>
+            <svg class="ic"><use href="#i-moon"/></svg>
+            <svg class="ic"><use href="#i-pin"/></svg>
+          </div>
+          <div class="pw-body">
+            <div class="pw-side">
+              <div class="pw-side-brand"><i><svg class="ic"><use href="#i-note"/></svg></i>Notely</div>
+              <div class="pw-new"><svg class="ic"><use href="#i-plus"/></svg><span data-i18n="pw.new">新建便签</span></div>
+              <div class="pw-search"><svg class="ic"><use href="#i-search"/></svg><span data-i18n="pw.search">搜索便签…</span></div>
+              <div class="pw-label" data-i18n="pw.nav">导航</div>
+              <div class="pw-item on"><svg class="ic"><use href="#i-note"/></svg><span data-i18n="pw.all">全部便签</span><span class="badge">12</span></div>
+              <div class="pw-item"><svg class="ic"><use href="#i-star"/></svg><span data-i18n="pw.pinned">已置顶</span></div>
+              <div class="pw-label" data-i18n="pw.folders">文件夹</div>
+              <div class="pw-item"><svg class="ic"><use href="#i-folder"/></svg><span data-i18n="pw.work">工作</span></div>
+              <div class="pw-item"><svg class="ic"><use href="#i-folder"/></svg><span data-i18n="pw.life">生活</span></div>
+              <div class="pw-label" data-i18n="pw.tags">标签</div>
+              <div class="pw-item"><svg class="ic"><use href="#i-tag"/></svg><span data-i18n="pw.idea">灵感</span></div>
+            </div>
+            <div class="pw-main">
+              <div class="pw-toolbar">
+                <strong data-i18n="pw.all">全部便签</strong>
+                <span class="pw-seg"><i class="on"><svg class="ic"><use href="#i-grid"/></svg></i><i><svg class="ic"><use href="#i-list"/></svg></i></span>
+              </div>
+              <div class="pw-cards">
+                <div class="pw-card c-blue"><h4 data-i18n="pw.c1t">本周计划</h4><p data-i18n="pw.c1b">整理需求文档，推进原型评审</p><div class="todo done"><i></i><span data-i18n="pw.c1i">收集资料</span></div><div class="foot"><span class="chip" data-i18n="pw.work">工作</span><span>2h</span></div></div>
+                <div class="pw-card c-pink"><h4 data-i18n="pw.c2t">读书笔记</h4><p data-i18n="pw.c2b">专注当下，把复杂的事简单做</p><div class="todo"><i></i><span data-i18n="pw.c2i">写读后感</span></div><div class="foot"><span class="chip" data-i18n="pw.idea">灵感</span><span>1d</span></div></div>
+                <div class="pw-card c-green"><h4 data-i18n="pw.c3t">购物清单</h4><div class="todo done"><i></i><span data-i18n="pw.c3i1">咖啡豆</span></div><div class="todo"><i></i><span data-i18n="pw.c3i2">笔记本</span></div><div class="foot"><span class="chip" data-i18n="pw.life">生活</span><span>3d</span></div></div>
+              </div>
+              <div class="pw-editor">
+                <div class="ed"># <b data-i18n="pw.ed1">今日待办</b><br>- [x] <span data-i18n="pw.ed2">回复邮件</span><br>- [ ] <span data-i18n="pw.ed3">写周报</span></div>
+                <div class="pv"><strong data-i18n="pw.ed1">今日待办</strong><span style="color:var(--success)">☑</span> <span data-i18n="pw.ed2">回复邮件</span><br><span style="color:var(--text-3)">☐</span> <span data-i18n="pw.ed3">写周报</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 数据条 -->
+  <div class="stats">
+    <div class="wrap stats-in">
+      <div class="stat"><b>3</b><span data-i18n="stat.1">编辑 / 分栏 / 预览 三态</span></div>
+      <div class="stat"><b>8</b><span data-i18n="stat.2">款便签皮肤配色</span></div>
+      <div class="stat"><b>12–34</b><span data-i18n="stat.3">px 无级字号调节</span></div>
+      <div class="stat"><b>2</b><span data-i18n="stat.4">端形态：桌面 / PWA</span></div>
+    </div>
+  </div>
+
+  <!-- 功能 -->
+  <section class="features" id="features">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="eyebrow"><i class="dot"></i><span data-i18n="feat.eyebrow">功能一览</span></span>
+        <h2 data-i18n="feat.title"></h2>
+        <p data-i18n="feat.desc"></p>
+      </div>
+      <div class="f-grid">
+        <div class="f-card reveal"><div class="f-icon"><svg class="ic"><use href="#i-edit"/></svg></div><h3 data-i18n="f1.t">Markdown 实时预览</h3><p data-i18n="f1.d"></p><div class="keys"><kbd>Ctrl + S</kbd><kbd># 标题</kbd><kbd>**加粗**</kbd></div></div>
+        <div class="f-card reveal"><div class="f-icon"><svg class="ic"><use href="#i-check"/></svg></div><h3 data-i18n="f2.t">可勾选的待办清单</h3><p data-i18n="f2.d"></p><div class="keys"><kbd>- [ ] 待办</kbd></div></div>
+        <div class="f-card reveal"><div class="f-icon"><svg class="ic"><use href="#i-folder"/></svg></div><h3 data-i18n="f3.t">归档、标签与搜索</h3><p data-i18n="f3.d"></p><div class="keys"><kbd>Ctrl + F</kbd></div></div>
+        <div class="f-card reveal"><div class="f-icon"><svg class="ic"><use href="#i-star"/></svg></div><h3 data-i18n="f4.t">外观随你调整</h3><p data-i18n="f4.d"></p><div class="keys"><kbd>8 色皮肤</kbd><kbd>12–34px</kbd></div></div>
+        <div class="f-card reveal"><div class="f-icon"><svg class="ic"><use href="#i-pin"/></svg></div><h3 data-i18n="f5.t">为桌面而生</h3><p data-i18n="f5.d"></p><div class="keys"><kbd>Ctrl + Alt + N</kbd><kbd>Esc</kbd></div></div>
+        <div class="f-card reveal"><div class="f-icon"><svg class="ic"><use href="#i-moon"/></svg></div><h3 data-i18n="f6.t">深浅主题与离线可用</h3><p data-i18n="f6.d"></p><div class="keys"><kbd>Light</kbd><kbd>Dark</kbd><kbd>Auto</kbd></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 下载 -->
+  <section class="download" id="download">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="eyebrow"><i class="dot"></i><span data-i18n="dl.eyebrow">下载 Notely</span></span>
+        <h2 data-i18n="dl.title"></h2>
+        <p data-i18n="dl.desc"></p>
+      </div>
+      <div class="dl-grid">
+        <div class="dl-card primary reveal">
+          <span class="tag" data-i18n="dl.recommend">推荐</span>
+          <div class="dl-top"><div class="dl-icon"><svg class="ic"><use href="#i-package"/></svg></div><div><h3 data-i18n="dl.setup.t">Windows 安装版</h3><div class="sub">NSIS · v1.0.0 · 91.8 MB</div></div></div>
+          <ul class="dl-list">
+            <li><svg class="ic"><use href="#i-check"/></svg><span data-i18n="dl.setup.l1">可选择安装目录，自动创建桌面与开始菜单快捷方式</span></li>
+            <li><svg class="ic"><use href="#i-check"/></svg><span data-i18n="dl.setup.l2">支持开机自启，日常使用最省心</span></li>
+            <li><svg class="ic"><use href="#i-check"/></svg><span data-i18n="dl.setup.l3">内置系统托盘与全局快捷键</span></li>
+          </ul>
+          <a class="btn btn-primary dl-btn" href="./downloads/Notely-Setup-1.0.0.exe" download><svg class="ic"><use href="#i-download"/></svg><span data-i18n="dl.setup.btn">下载安装版</span></a>
+          <div class="dl-foot" data-i18n="dl.file">Notely-Setup-1.0.0.exe · 91.8 MB</div>
+        </div>
+        <div class="dl-card reveal">
+          <div class="dl-top"><div class="dl-icon"><svg class="ic"><use href="#i-bolt"/></svg></div><div><h3 data-i18n="dl.portable.t">Windows 便携版</h3><div class="sub">Portable · v1.0.0 · 84.3 MB</div></div></div>
+          <ul class="dl-list">
+            <li><svg class="ic"><use href="#i-check"/></svg><span data-i18n="dl.portable.l1">免安装，双击即用，可放在 U 盘随身携带</span></li>
+            <li><svg class="ic"><use href="#i-check"/></svg><span data-i18n="dl.portable.l2">不写注册表，卸载只需删除文件</span></li>
+            <li><svg class="ic"><use href="#i-check"/></svg><span data-i18n="dl.portable.l3">功能与安装版完全一致</span></li>
+          </ul>
+          <a class="btn btn-ghost dl-btn" href="./downloads/Notely-Portable-1.0.0.exe" download><svg class="ic"><use href="#i-download"/></svg><span data-i18n="dl.portable.btn">下载便携版</span></a>
+          <div class="dl-foot" data-i18n="dl.file2">Notely-Portable-1.0.0.exe · 84.3 MB</div>
+        </div>
+      </div>
+      <div class="dl-note reveal"><svg class="ic"><use href="#i-info"/></svg><span data-i18n="dl.note"></span></div>
+      <p class="dl-req" data-i18n="dl.req"></p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-in">
+    <a class="brand" href="#top"><span class="brand-mark"><svg class="ic"><use href="#i-note"/></svg></span>Notely <small data-i18n="brand.sub">轻记</small></a>
+    <p data-i18n="foot.slogan">想到就记，简单管理。</p>
+    <div class="foot-links">
+      <a href="#features" data-i18n="nav.features">功能</a>
+      <a href="#download" data-i18n="nav.download">下载</a>
+      <span data-i18n="foot.ver">v1.0.0 · © 2026</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   中英双语字典
+   ============================================================ */
+const I18N = {
+  zh: {
+    'doc.title': 'Notely 轻记 — 想到就记，简单管理',
+    'doc.desc': 'Notely 轻记 — 想到就记，简单管理的极简桌面便签。Markdown 实时预览、待办清单、文件夹与标签、深浅主题，Windows 免费下载。',
+    'brand.sub': '轻记',
+    'nav.features': '功能',
+    'nav.download': '下载',
+    'hero.eyebrow': '极简桌面便签 · 免费下载',
+    'hero.title': '想到就记，<em>简单管理</em>。',
+    'hero.lead': 'Notely 轻记是一款安静待在桌面上的便签。写 Markdown、勾待办、按文件夹和标签归档，一切数据留在本地，打开就能用，关掉不打扰。',
+    'hero.cta': '免费下载 Windows 版',
+    'hero.cta2': '了解功能',
+    'hero.m1': '无需注册 · 数据本地存储',
+    'hero.m2': '离线可用 · 无广告',
+    'pw.titlebar': 'Notely · 轻记',
+    'pw.new': '新建便签', 'pw.search': '搜索便签…', 'pw.nav': '导航', 'pw.all': '全部便签',
+    'pw.pinned': '已置顶', 'pw.folders': '文件夹', 'pw.work': '工作', 'pw.life': '生活',
+    'pw.tags': '标签', 'pw.idea': '灵感',
+    'pw.c1t': '本周计划', 'pw.c1b': '整理需求文档，推进原型评审', 'pw.c1i': '收集资料',
+    'pw.c2t': '读书笔记', 'pw.c2b': '专注当下，把复杂的事简单做', 'pw.c2i': '写读后感',
+    'pw.c3t': '购物清单', 'pw.c3i1': '咖啡豆', 'pw.c3i2': '笔记本',
+    'pw.ed1': '今日待办', 'pw.ed2': '回复邮件', 'pw.ed3': '写周报',
+    'stat.1': '编辑 / 分栏 / 预览 三态', 'stat.2': '款便签皮肤配色', 'stat.3': 'px 无级字号调节', 'stat.4': '端形态：桌面 / PWA',
+    'feat.eyebrow': '功能一览',
+    'feat.title': '刚好够用，不多不少',
+    'feat.desc': '专注记录本身：写得顺手、找得到、看着舒服。',
+    'f1.t': 'Markdown 实时预览', 'f1.d': '编辑、分栏、预览三态切换。左侧写源码，右侧即时渲染；标题、粗斜体、列表、引用、代码与链接都支持。',
+    'f2.t': '可勾选的待办清单', 'f2.d': '写 - [ ] 即可生成待办，在编辑区和预览区点击都能反向更新原文，任务进度一目了然。',
+    'f3.t': '归档、标签与搜索', 'f3.d': '文件夹归档、多标签、全文搜索，配合网格 / 列表视图与创建、修改时间排序，再多便签也不乱。',
+    'f4.t': '外观随你调整', 'f4.d': '8 款柔和便签皮肤、12–34px 无级字号、深浅与跟随系统主题，长时间阅读也舒服。',
+    'f5.t': '为桌面而生', 'f5.d': '窗口置顶、贴边自动隐藏、系统托盘、开机自启，Ctrl+Alt+N 随时唤起，Esc 一键收起。',
+    'f6.t': '深浅主题与离线可用', 'f6.d': 'Electron 桌面端与 PWA 网页端共用一套代码，数据存于本地 IndexedDB，断网照样写。',
+    'dl.eyebrow': '下载 Notely',
+    'dl.title': '选一个适合你的版本',
+    'dl.desc': '当前版本 v1.0.0，Windows x64，完全免费，无账号、无广告、无云端上传。',
+    'dl.recommend': '推荐',
+    'dl.setup.t': 'Windows 安装版',
+    'dl.setup.l1': '可选择安装目录，自动创建桌面与开始菜单快捷方式',
+    'dl.setup.l2': '支持开机自启，日常使用最省心',
+    'dl.setup.l3': '内置系统托盘与全局快捷键',
+    'dl.setup.btn': '下载安装版',
+    'dl.file': 'Notely-Setup-1.0.0.exe · 91.8 MB',
+    'dl.portable.t': 'Windows 便携版',
+    'dl.portable.l1': '免安装，双击即用，可放在 U 盘随身携带',
+    'dl.portable.l2': '不写注册表，卸载只需删除文件',
+    'dl.portable.l3': '功能与安装版完全一致',
+    'dl.portable.btn': '下载便携版',
+    'dl.file2': 'Notely-Portable-1.0.0.exe · 84.3 MB',
+    'dl.note': '安装提示：应用暂未配置代码签名证书，Windows 首次运行可能弹出 SmartScreen 提示，选择「更多信息 → 仍要运行」即可。请仅从本页下载安装包。',
+    'dl.req': '系统要求：Windows 10 及以上（64 位） · 约 200 MB 可用磁盘空间',
+    'foot.slogan': '想到就记，简单管理。',
+    'foot.ver': 'v1.0.0 · © 2026'
+  },
+  en: {
+    'doc.title': 'Notely — Capture thoughts, simply',
+    'doc.desc': 'Notely is a minimal desktop notes app with live Markdown preview, checkable to-dos, folders and tags, light/dark themes. Free download for Windows.',
+    'brand.sub': 'Notely',
+    'nav.features': 'Features',
+    'nav.download': 'Download',
+    'hero.eyebrow': 'Minimal desktop notes · Free download',
+    'hero.title': 'Capture thoughts, <em>simply</em>.',
+    'hero.lead': 'Notely is a quiet little app that lives on your desktop. Write Markdown, check off to-dos, organize with folders and tags — all data stays on your device. Open it when you need it, and it never gets in the way.',
+    'hero.cta': 'Download for Windows',
+    'hero.cta2': 'Explore features',
+    'hero.m1': 'No sign-up · Local storage',
+    'hero.m2': 'Works offline · No ads',
+    'pw.titlebar': 'Notely',
+    'pw.new': 'New note', 'pw.search': 'Search notes…', 'pw.nav': 'NAVIGATION', 'pw.all': 'All notes',
+    'pw.pinned': 'Pinned', 'pw.folders': 'FOLDERS', 'pw.work': 'Work', 'pw.life': 'Life',
+    'pw.tags': 'TAGS', 'pw.idea': 'Ideas',
+    'pw.c1t': 'This week', 'pw.c1b': 'Finish the spec, review the prototype', 'pw.c1i': 'Gather sources',
+    'pw.c2t': 'Reading notes', 'pw.c2b': 'Stay present, keep simple things simple', 'pw.c2i': 'Write a review',
+    'pw.c3t': 'Shopping list', 'pw.c3i1': 'Coffee beans', 'pw.c3i2': 'Notebook',
+    'pw.ed1': "Today's to-dos", 'pw.ed2': 'Reply to emails', 'pw.ed3': 'Weekly report',
+    'stat.1': 'Edit / Split / Preview modes', 'stat.2': 'note skin colors', 'stat.3': 'px fluid font size', 'stat.4': 'forms: Desktop / PWA',
+    'feat.eyebrow': 'FEATURES',
+    'feat.title': 'Just enough, nothing more',
+    'feat.desc': 'Focused on the note itself: easy to write, easy to find, easy on the eyes.',
+    'f1.t': 'Live Markdown preview', 'f1.d': 'Switch between Edit, Split and Preview. Write on the left, see it rendered instantly on the right — headings, bold, lists, quotes, code and links.',
+    'f2.t': 'Checkable to-dos', 'f2.d': 'Type - [ ] to create a task. Clicking a checkbox in either the editor or the preview writes back to the source, so progress is always in sync.',
+    'f3.t': 'Folders, tags & search', 'f3.d': 'File notes into folders, add tags, search full text, and switch between grid and list views with sorting by created or updated time.',
+    'f4.t': 'Make it yours', 'f4.d': '8 soft note skins, fluid 12–34px font size, plus light, dark and system-following themes for comfortable long reading.',
+    'f5.t': 'Built for the desktop', 'f5.d': 'Always-on-top, edge docking, system tray, launch on startup. Ctrl+Alt+N to summon, Esc to hide.',
+    'f6.t': 'Themes & offline ready', 'f6.d': 'One codebase powers both the Electron desktop app and the PWA. Data lives in local IndexedDB, so it works with no network.',
+    'dl.eyebrow': 'GET NOTELY',
+    'dl.title': 'Pick the version that fits',
+    'dl.desc': 'Current release v1.0.0 for Windows x64. Completely free — no account, no ads, no cloud uploads.',
+    'dl.recommend': 'Recommended',
+    'dl.setup.t': 'Windows installer',
+    'dl.setup.l1': 'Choose the install folder; desktop and Start menu shortcuts created automatically',
+    'dl.setup.l2': 'Launch on startup for everyday use',
+    'dl.setup.l3': 'System tray and global hotkeys included',
+    'dl.setup.btn': 'Download installer',
+    'dl.file': 'Notely-Setup-1.0.0.exe · 91.8 MB',
+    'dl.portable.t': 'Windows portable',
+    'dl.portable.l1': 'No installation — double-click to run, carry it on a USB drive',
+    'dl.portable.l2': 'No registry entries; delete the file to uninstall',
+    'dl.portable.l3': 'Exactly the same features as the installer',
+    'dl.portable.btn': 'Download portable',
+    'dl.file2': 'Notely-Portable-1.0.0.exe · 84.3 MB',
+    'dl.note': 'Note: the app is not code-signed. Windows SmartScreen may warn on first run — choose "More info → Run anyway". Only download installers from this page.',
+    'dl.req': 'Requires: Windows 10 or later (64-bit) · about 200 MB free disk space',
+    'foot.slogan': 'Capture thoughts, simply.',
+    'foot.ver': 'v1.0.0 · © 2026'
+  }
+};
+
+/* ---------- 语言切换 ---------- */
+function applyLang(lang) {
+  const d = I18N[lang] || I18N.zh;
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+  document.title = d['doc.title'];
+  document.querySelector('meta[name="description"]').setAttribute('content', d['doc.desc']);
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const v = d[el.dataset.i18n];
+    if (v !== undefined) el.textContent = v;
+  });
+  document.querySelectorAll('[data-i18n-html]').forEach(el => {
+    const v = d[el.dataset.i18nHtml];
+    if (v !== undefined) el.innerHTML = v;
+  });
+  document.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('on', b.dataset.lang === lang));
+  try { localStorage.setItem('notely_lang', lang); } catch (e) {}
+}
+const guess = (() => {
+  try { const s = localStorage.getItem('notely_lang'); if (s) return s; } catch (e) {}
+  return (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+})();
+applyLang(guess);
+document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => applyLang(b.dataset.lang)));
+
+/* ---------- 主题切换 ---------- */
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  document.querySelector('#themeIcon use').setAttribute('href', t === 'dark' ? '#i-sun' : '#i-moon');
+  document.querySelector('meta[name="theme-color"]').setAttribute('content', t === 'dark' ? '#10141d' : '#4c8dff');
+  try { localStorage.setItem('notely_theme', t); } catch (e) {}
+}
+const initTheme = (() => {
+  try { const s = localStorage.getItem('notely_theme'); if (s) return s; } catch (e) {}
+  return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+})();
+applyTheme(initTheme);
+document.querySelector('#themeBtn').addEventListener('click', () => {
+  applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+});
+
+/* ---------- 入场动画 ---------- */
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+}, { threshold: .12 });
+document.querySelectorAll('.reveal').forEach((el, i) => {
+  el.style.transitionDelay = Math.min(i % 3, 2) * 70 + 'ms';
+  io.observe(el);
+});
+</script>
+</body>
+</html>
