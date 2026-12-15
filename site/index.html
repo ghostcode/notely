@@ -393,7 +393,7 @@ footer { padding:44px 0; }
       <div class="f-grid">
         <div class="f-card reveal"><div class="f-icon"><svg class="ic"><use href="#i-edit"/></svg></div><h3 data-i18n="f1.t">Markdown 实时预览</h3><p data-i18n="f1.d"></p><div class="keys"><kbd>Ctrl + S</kbd><kbd># 标题</kbd><kbd>**加粗**</kbd></div></div>
         <div class="f-card reveal"><div class="f-icon"><svg class="ic"><use href="#i-check"/></svg></div><h3 data-i18n="f2.t">可勾选的待办清单</h3><p data-i18n="f2.d"></p><div class="keys"><kbd>- [ ] 待办</kbd></div></div>
-        <div class="f-card reveal"><div class="f-icon"><svg class="ic"><use href="#i-folder"/></svg></div><h3 data-i18n="f3.t">归档、标签与搜索</h3><p data-i18n="f3.d"></p><div class="keys"><kbd>Ctrl + F</kbd></div></div>
+        <div class="f-card reveal"><div class="f-icon"><svg class="ic"><use href="#i-folder"/></svg></div><h3 data-i18n="f3.t">归档、标签与搜索</h3><p data-i18n="f3.d"></p><div class="keys"><kbd>网格 / 列表</kbd><kbd>时间排序</kbd></div></div>
         <div class="f-card reveal"><div class="f-icon"><svg class="ic"><use href="#i-star"/></svg></div><h3 data-i18n="f4.t">外观随你调整</h3><p data-i18n="f4.d"></p><div class="keys"><kbd>8 色皮肤</kbd><kbd>12–34px</kbd></div></div>
         <div class="f-card reveal"><div class="f-icon"><svg class="ic"><use href="#i-pin"/></svg></div><h3 data-i18n="f5.t">为桌面而生</h3><p data-i18n="f5.d"></p><div class="keys"><kbd>Ctrl + Alt + N</kbd><kbd>Esc</kbd></div></div>
         <div class="f-card reveal"><div class="f-icon"><svg class="ic"><use href="#i-moon"/></svg></div><h3 data-i18n="f6.t">深浅主题与离线可用</h3><p data-i18n="f6.d"></p><div class="keys"><kbd>Light</kbd><kbd>Dark</kbd><kbd>Auto</kbd></div></div>
@@ -409,6 +409,7 @@ footer { padding:44px 0; }
         <h2 data-i18n="dl.title"></h2>
         <p data-i18n="dl.desc"></p>
       </div>
+      <!-- 下载链接指向 GitHub Releases（tag v1.0.0），附件名需与 site/downloads/ 内文件名一致 -->
       <div class="dl-grid">
         <div class="dl-card primary reveal">
           <span class="tag" data-i18n="dl.recommend">推荐</span>
@@ -418,7 +419,7 @@ footer { padding:44px 0; }
             <li><svg class="ic"><use href="#i-check"/></svg><span data-i18n="dl.setup.l2">支持开机自启，日常使用最省心</span></li>
             <li><svg class="ic"><use href="#i-check"/></svg><span data-i18n="dl.setup.l3">内置系统托盘与全局快捷键</span></li>
           </ul>
-          <a class="btn btn-primary dl-btn" href="./downloads/Notely-Setup-1.0.0.exe" download><svg class="ic"><use href="#i-download"/></svg><span data-i18n="dl.setup.btn">下载安装版</span></a>
+          <a class="btn btn-primary dl-btn" href="https://github.com/ghostcode/notely/releases/download/v1.0.0/Notely-Setup-1.0.0.exe"><svg class="ic"><use href="#i-download"/></svg><span data-i18n="dl.setup.btn">下载安装版</span></a>
           <div class="dl-foot" data-i18n="dl.file">Notely-Setup-1.0.0.exe · 91.8 MB</div>
         </div>
         <div class="dl-card reveal">
@@ -428,7 +429,7 @@ footer { padding:44px 0; }
             <li><svg class="ic"><use href="#i-check"/></svg><span data-i18n="dl.portable.l2">不写注册表，卸载只需删除文件</span></li>
             <li><svg class="ic"><use href="#i-check"/></svg><span data-i18n="dl.portable.l3">功能与安装版完全一致</span></li>
           </ul>
-          <a class="btn btn-ghost dl-btn" href="./downloads/Notely-Portable-1.0.0.exe" download><svg class="ic"><use href="#i-download"/></svg><span data-i18n="dl.portable.btn">下载便携版</span></a>
+          <a class="btn btn-ghost dl-btn" href="https://github.com/ghostcode/notely/releases/download/v1.0.0/Notely-Portable-1.0.0.exe"><svg class="ic"><use href="#i-download"/></svg><span data-i18n="dl.portable.btn">下载便携版</span></a>
           <div class="dl-foot" data-i18n="dl.file2">Notely-Portable-1.0.0.exe · 84.3 MB</div>
         </div>
       </div>
@@ -502,7 +503,7 @@ const I18N = {
     'dl.portable.l3': '功能与安装版完全一致',
     'dl.portable.btn': '下载便携版',
     'dl.file2': 'Notely-Portable-1.0.0.exe · 84.3 MB',
-    'dl.note': '安装提示：应用暂未配置代码签名证书，Windows 首次运行可能弹出 SmartScreen 提示，选择「更多信息 → 仍要运行」即可。请仅从本页下载安装包。',
+    'dl.note': '安装提示：安装包托管于本项目的 GitHub Releases（v1.0.0）。应用暂未配置代码签名证书，Windows 首次运行可能弹出 SmartScreen 提示，选择「更多信息 → 仍要运行」即可。请仅从官方 Releases 页面下载安装包。',
     'dl.req': '系统要求：Windows 10 及以上（64 位） · 约 200 MB 可用磁盘空间',
     'foot.slogan': '想到就记，简单管理。',
     'foot.ver': 'v1.0.0 · © 2026'
@@ -554,7 +555,7 @@ const I18N = {
     'dl.portable.l3': 'Exactly the same features as the installer',
     'dl.portable.btn': 'Download portable',
     'dl.file2': 'Notely-Portable-1.0.0.exe · 84.3 MB',
-    'dl.note': 'Note: the app is not code-signed. Windows SmartScreen may warn on first run — choose "More info → Run anyway". Only download installers from this page.',
+    'dl.note': 'Note: installers are hosted on this project\'s GitHub Releases (v1.0.0). The app is not code-signed, so Windows SmartScreen may warn on first run — choose "More info → Run anyway". Only download installers from the official Releases page.',
     'dl.req': 'Requires: Windows 10 or later (64-bit) · about 200 MB free disk space',
     'foot.slogan': 'Capture thoughts, simply.',
     'foot.ver': 'v1.0.0 · © 2026'
