@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "date": "2026-12-16",
-  "commit": "4fefd9e4438a444ae5681d242f58c5a7d158715f",
+  "commit": "401dde0dbf3b2a580feba0346e49bd0d50bdb4ef",
   "deps": {
     "dependencies": {
       "localforage": "^1.10.0",
@@ -20,12 +20,16 @@
     }
   },
   "sizes": {
-    "setup": 91780826,
-    "portable": 84320417
+    "setup": 91780825,
+    "portable": 84320420
+  },
+  "names": {
+    "setup": "Notely-Setup-1.0.0.exe",
+    "portable": "Notely-Portable-1.0.0.exe"
   },
   "files": {
     ".gitignore": "4810459303f8189f",
-    "README.md": "463d545e3988d5b6",
+    "README.md": "cfaa8027d267eacc",
     "electron.vite.config.js": "7a659b037bfe8ced",
     "package-lock.json": "85cee21dc9fc7bf6",
     "package.json": "2c21be7e702fb803",
@@ -35,7 +39,7 @@
     "scripts/watch.mjs": "72304754cafc9df7",
     "site/.vercelignore": "59e4c446b99eeb00",
     "site/icon.png": "fb12c547aeb140ce",
-    "site/index.html": "7a1464cedea31e7f",
+    "site/index.html": "50d61c073601b689",
     "site/vercel.json": "f02d987c664b8d34",
     "src/main/index.js": "fa7147b590badfc7",
     "src/preload/index.js": "dbc348b99606e522",

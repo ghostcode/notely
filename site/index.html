@@ -409,7 +409,7 @@ footer { padding:44px 0; }
         <h2 data-i18n="dl.title"></h2>
         <p data-i18n="dl.desc"></p>
       </div>
-      <!-- 下载链接指向站点自身的 downloads/ 目录；升级客户端时替换该目录下同名文件，并同步下方 RELEASE 版本号/体积 -->
+      <!-- 下载链接由发布脚本自动写入带版本号的最新文件名（见 scripts/release.mjs） -->
       <div class="dl-grid">
         <div class="dl-card primary reveal">
           <span class="tag" data-i18n="dl.recommend">推荐</span>
@@ -419,8 +419,8 @@ footer { padding:44px 0; }
             <li><svg class="ic"><use href="#i-check"/></svg><span data-i18n="dl.setup.l2">支持开机自启，日常使用最省心</span></li>
             <li><svg class="ic"><use href="#i-check"/></svg><span data-i18n="dl.setup.l3">内置系统托盘与全局快捷键</span></li>
           </ul>
-          <a class="btn btn-primary dl-btn" href="./downloads/Notely-Setup.exe" download><svg class="ic"><use href="#i-download"/></svg><span data-i18n="dl.setup.btn">下载安装版</span></a>
-          <div class="dl-foot" data-i18n="dl.file">Notely-Setup.exe · 91.8 MB</div>
+          <a class="btn btn-primary dl-btn" href="./downloads/Notely-Setup-1.0.0.exe" download><svg class="ic"><use href="#i-download"/></svg><span data-i18n="dl.setup.btn">下载安装版</span></a>
+          <div class="dl-foot" data-i18n="dl.file">Notely-Setup-1.0.0.exe · 91.8 MB</div>
         </div>
         <div class="dl-card reveal">
           <div class="dl-top"><div class="dl-icon"><svg class="ic"><use href="#i-bolt"/></svg></div><div><h3 data-i18n="dl.portable.t">Windows 便携版</h3><div class="sub" data-i18n="dl.portable.sub">Portable · v1.0.0 · 84.3 MB</div></div></div>
@@ -429,8 +429,8 @@ footer { padding:44px 0; }
             <li><svg class="ic"><use href="#i-check"/></svg><span data-i18n="dl.portable.l2">不写注册表，卸载只需删除文件</span></li>
             <li><svg class="ic"><use href="#i-check"/></svg><span data-i18n="dl.portable.l3">功能与安装版完全一致</span></li>
           </ul>
-          <a class="btn btn-ghost dl-btn" href="./downloads/Notely-Portable.exe" download><svg class="ic"><use href="#i-download"/></svg><span data-i18n="dl.portable.btn">下载便携版</span></a>
-          <div class="dl-foot" data-i18n="dl.file2">Notely-Portable.exe · 84.3 MB</div>
+          <a class="btn btn-ghost dl-btn" href="./downloads/Notely-Portable-1.0.0.exe" download><svg class="ic"><use href="#i-download"/></svg><span data-i18n="dl.portable.btn">下载便携版</span></a>
+          <div class="dl-foot" data-i18n="dl.file2">Notely-Portable-1.0.0.exe · 84.3 MB</div>
         </div>
       </div>
       <div class="dl-note reveal"><svg class="ic"><use href="#i-info"/></svg><span data-i18n="dl.note"></span></div>
@@ -571,8 +571,8 @@ const fmtSize = b => (b / 1e6).toFixed(1) + ' MB';
 const RELEASE = {
   tag: 'v1.0.0',
   date: '2026-12-16',
-  setup:    { name: 'Notely-Setup.exe',    size: 91780826 },
-  portable: { name: 'Notely-Portable.exe', size: 84320417 }
+  setup:    { name: 'Notely-Setup-1.0.0.exe', size: 91780825 },
+  portable: { name: 'Notely-Portable-1.0.0.exe', size: 84320420 }
 };
 
 /* ---------- 语言切换 ---------- */

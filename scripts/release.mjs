@@ -179,21 +179,27 @@ function decide(state, changes, pkg) {
 }
 
 /* ---------- 写回版本信息（分两步：版本号必须在构建前写入） ---------- */
-function releaseBlock(tag, date, sizes) {
-  return `const RELEASE = {\n  tag: '${tag}',\n  date: '${date}',\n  setup:    { name: 'Notely-Setup.exe',    size: ${sizes.setup} },\n  portable: { name: 'Notely-Portable.exe', size: ${sizes.portable} }\n};`
+// 产物文件名带版本号，页面链接随之指向最新版本
+function namesFor(v) {
+  return { setup: `Notely-Setup-${v}.exe`, portable: `Notely-Portable-${v}.exe` }
+}
+function releaseBlock(tag, date, sizes, names) {
+  return `const RELEASE = {\n  tag: '${tag}',\n  date: '${date}',\n  setup:    { name: '${names.setup}', size: ${sizes.setup} },\n  portable: { name: '${names.portable}', size: ${sizes.portable} }\n};`
 }
 const RELEASE_RE = /const RELEASE = \{[\s\S]*?\n\};/
-function currentSizes() {
+function currentRelease() {
   const html = readFileSync(SITE_HTML, 'utf8')
   const m = RELEASE_RE.exec(html)
   if (!m) throw new Error('site/index.html 中找不到 RELEASE 常量')
   const s = [...m[0].matchAll(/size:\s*(\d+)/g)].map(x => +x[1])
-  if (s.length !== 2) throw new Error('RELEASE 常量中找不到两个 size')
-  return { setup: s[0], portable: s[1] }
+  const n = [...m[0].matchAll(/name:\s*'([^']+)'/g)].map(x => x[1])
+  if (s.length !== 2 || n.length !== 2) throw new Error('RELEASE 常量中找不到两个 size / name')
+  return { sizes: { setup: s[0], portable: s[1] }, names: { setup: n[0], portable: n[1] } }
 }
-// 第一步：写版本号（构建前）—— package.json / lock / 页面 tag+date / 静态文案 / README
-function applyVersion(prevV, newV, oldSizes, date) {
+// 第一步：写版本号（构建前）—— package.json / lock / 页面 tag+date+链接 / 静态文案 / README
+function applyVersion(prevV, newV, oldSizes, oldNames, date) {
   const tag = `v${newV}`
+  const newNames = namesFor(newV)
   const pkg = readJSON(PKG)
   pkg.version = newV
   writeJSON(PKG, pkg)
@@ -205,25 +211,30 @@ function applyVersion(prevV, newV, oldSizes, date) {
   }
   let html = readFileSync(SITE_HTML, 'utf8')
   if (!RELEASE_RE.test(html)) throw new Error('site/index.html 中找不到 RELEASE 常量')
-  html = html.replace(RELEASE_RE, releaseBlock(tag, date, oldSizes))
-  // 无 JS 时的静态占位文本，也一起同步
+  html = html.replace(RELEASE_RE, releaseBlock(tag, date, oldSizes, newNames))
+  // 下载按钮 href 与静态占位文案跟着换到带版本号的最新文件名
+  html = html.split(oldNames.setup).join(newNames.setup)
+  html = html.split(oldNames.portable).join(newNames.portable)
   if (prevV !== newV) html = html.split(`v${prevV}`).join(tag).split(prevV).join(newV)
   writeFileSync(SITE_HTML, html)
-  if (existsSync(README) && prevV !== newV) {
-    const md = readFileSync(README, 'utf8')
-    writeFileSync(README, md.split(`v${prevV}`).join(tag).split(prevV).join(newV))
+  if (existsSync(README)) {
+    let md = readFileSync(README, 'utf8')
+    if (prevV !== newV) md = md.split(`v${prevV}`).join(tag).split(prevV).join(newV)
+    md = md.split(oldNames.setup).join(newNames.setup)
+    md = md.split(oldNames.portable).join(newNames.portable)
+    writeFileSync(README, md)
   }
   return tag
 }
 // 第二步：写实测体积（构建后）
-function applySizes(oldSizes, sizes) {
+function applySizes(oldSizes, sizes, names) {
   let html = readFileSync(SITE_HTML, 'utf8')
   const m = RELEASE_RE.exec(html)
   if (!m) throw new Error('site/index.html 中找不到 RELEASE 常量')
   const tag = /tag:\s*'([^']+)'/.exec(m[0])[1]
   const dateM = /date:\s*'([^']+)'/.exec(m[0])
   const date = dateM ? dateM[1] : new Date().toISOString().slice(0, 10)
-  html = html.replace(RELEASE_RE, releaseBlock(tag, date, sizes))
+  html = html.replace(RELEASE_RE, releaseBlock(tag, date, sizes, names))
   html = html.split(fmtSize(oldSizes.setup)).join(fmtSize(sizes.setup))
   html = html.split(fmtSize(oldSizes.portable)).join(fmtSize(sizes.portable))
   writeFileSync(SITE_HTML, html)
@@ -267,12 +278,16 @@ function build(version) {
     if (!setup || !portable) throw new Error(`未在 ${outDir} 找到两个 exe，实际内容：${exes.join(', ') || '(空)'}`)
 
     mkdirSync(DL_DIR, { recursive: true })
-    copyFileSync(join(outDir, setup), join(DL_DIR, 'Notely-Setup.exe'))
-    copyFileSync(join(outDir, portable), join(DL_DIR, 'Notely-Portable.exe'))
-    log(`\n已输出：\n  site/downloads/Notely-Setup.exe    <- ${setup}\n  site/downloads/Notely-Portable.exe <- ${portable}`)
+    const names = namesFor(version)
+    copyFileSync(join(outDir, setup), join(DL_DIR, names.setup))
+    copyFileSync(join(outDir, portable), join(DL_DIR, names.portable))
+    log(`\n已输出：\n  site/downloads/${names.setup}    <- ${setup}\n  site/downloads/${names.portable} <- ${portable}`)
     return {
-      setup: statSync(join(DL_DIR, 'Notely-Setup.exe')).size,
-      portable: statSync(join(DL_DIR, 'Notely-Portable.exe')).size
+      sizes: {
+        setup: statSync(join(DL_DIR, names.setup)).size,
+        portable: statSync(join(DL_DIR, names.portable)).size
+      },
+      names
     }
   } finally {
     // 环境的回收站保护会拦截 Node 的 fs.rmSync；Windows 下改用 PowerShell Remove-Item
@@ -310,10 +325,12 @@ log(`\n版本判定：${level}  →  v${prevV} → v${newV}`)
 if (dryRun) { log('\n[--dry-run] 未写文件、未构建。'); process.exit(0) }
 
 const date = new Date().toISOString().slice(0, 10)
-const oldSizes = state?.sizes || currentSizes()
-const tag = applyVersion(prevV, newV, oldSizes, date) // 版本号必须先于构建写入
-const sizes = build(newV)
-applySizes(oldSizes, sizes)
+const current = state?.sizes && state?.names
+  ? { sizes: state.sizes, names: state.names }
+  : currentRelease()
+const tag = applyVersion(prevV, newV, current.sizes, current.names, date) // 版本号必须先于构建写入
+const built = build(newV)
+applySizes(current.sizes, built.sizes, built.names)
 
 // 快照必须在所有写回完成后计算，否则写回本身会被误判为下一次发布的改动
 writeJSON(STATE_FILE, {
@@ -321,11 +338,14 @@ writeJSON(STATE_FILE, {
   date,
   commit: git(['rev-parse', 'HEAD']) || null,
   deps: { dependencies: pkg.dependencies || {}, devDependencies: pkg.devDependencies || {} },
-  sizes,
+  sizes: built.sizes,
+  names: built.names,
   files: snapshot()
 })
 
 log(`\n=== 完成 ${tag} (${date}) ===`)
-log(`  安装版 ${fmtSize(sizes.setup)} · 便携版 ${fmtSize(sizes.portable)} · 合计 ${fmtSize(sizes.setup + sizes.portable)}`)
+log(`  安装版 ${built.names.setup} · ${fmtSize(built.sizes.setup)}`)
+log(`  便携版 ${built.names.portable} · ${fmtSize(built.sizes.portable)}`)
+log('  下载链接已指向上述最新文件；旧版本文件保留在 site/downloads/，可按需清理')
 log('  已同步：package.json / package-lock.json / site/index.html / README.md / site/downloads/')
 log('  下一步：提交改动并部署站点（Vercel Root Directory = site）')

@@ -132,8 +132,8 @@ npm run release
 
 1. 写回 `package.json` / `package-lock.json` 版本号（**在构建前**，确保 exe 内部版本正确）；
 2. `electron-vite build` + `electron-builder --win`，输出到全新临时目录（规避已有 `win-unpacked` 的删除拦截），自动使用国内 Electron 镜像；
-3. 把 NSIS 安装版与便携版以稳定名复制到 `site/downloads/Notely-Setup.exe` 与 `Notely-Portable.exe`；
-4. 用实测体积刷新 `site/index.html` 的 `RELEASE` 常量与静态占位文案、`README.md` 的版本号与体积；
+3. 把 NSIS 安装版与便携版复制到 `site/downloads/`，文件名带版本号（如 `Notely-Setup-<version>.exe`），并同步把页面下载链接指向最新文件；
+4. 用实测体积刷新 `site/index.html` 的 `RELEASE` 常量（tag / date / name / size）与静态占位文案、`README.md` 的版本号、文件名与体积；
 5. 更新发布快照（在所有写回完成后计算，避免写回本身被误判为下次发布的改动）。
 
 > 快照对文本文件统一 CRLF→LF 后计算哈希、二进制按原始字节计算，不受 Windows 行尾差异影响。发布完成后提交改动并部署站点即可。临时目录 `.release-tmp/` 已加入 `.gitignore`；若环境的回收站保护拦截自动清理，手动删除即可。
@@ -184,19 +184,19 @@ v1.0.0 提供两种 Windows 版本：
 
 | 版本 | 文件 | 大小 | 说明 |
 |---|---|---|---|
-| 安装版（推荐） | `Notely-Setup.exe` | 约 91.8 MB | NSIS，可选安装目录、桌面与开始菜单快捷方式、开机自启 |
-| 便携版 | `Notely-Portable.exe` | 约 84.3 MB | 免安装，不写注册表，可放 U 盘 |
+| 安装版（推荐） | `Notely-Setup-1.0.0.exe` | 约 91.8 MB | NSIS，可选安装目录、桌面与开始菜单快捷方式、开机自启 |
+| 便携版 | `Notely-Portable-1.0.0.exe` | 约 84.3 MB | 免安装，不写注册表，可放 U 盘 |
 
-安装包随宣传页一起部署在站点的 `downloads/` 目录下，下载按钮使用相对路径：
+安装包随宣传页一起部署在站点的 `downloads/` 目录下，文件名带版本号，下载按钮使用相对路径并始终指向最新版本：
 
 ```
-./downloads/Notely-Setup.exe
-./downloads/Notely-Portable.exe
+./downloads/Notely-Setup-1.0.0.exe
+./downloads/Notely-Portable-1.0.0.exe
 ```
 
 > 应用暂未配置代码签名证书，Windows 首次运行可能弹出 SmartScreen 提示，选择「更多信息 → 仍要运行」即可。请仅从本站下载安装包。
 >
-> 升级客户端：直接运行 `npm run release`（见[构建发布版本](#构建发布版本)），版本号、体积、更新日与两个 exe 会自动同步；文件名保持稳定，页面无需改链接。手动打包 `npm run dist:win` 仍是普通构建方式，产物落在 `dist/`，不会自动更新站点。
+> 升级客户端：直接运行 `npm run release`（见[构建发布版本](#构建发布版本)），版本号、带版本号的文件名、体积、更新日与页面下载链接会自动同步到最新版本。旧版本文件保留在 `downloads/` 供回退，可按需手动清理。手动打包 `npm run dist:win` 仍是普通构建方式，产物落在 `dist/`，不会自动更新站点。
 
 ---
 
