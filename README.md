@@ -14,6 +14,7 @@
 - [功能](#功能)
 - [技术栈](#技术栈)
 - [快速开始](#快速开始)
+- [构建发布版本](#构建发布版本)
 - [目录结构](#目录结构)
 - [客户端与下载](#客户端与下载)
 - [宣传页与部署](#宣传页与部署)
@@ -108,6 +109,37 @@ PWA 单独试用：用任意静态服务器托管 `out/renderer` 即可，例如
 
 ---
 
+## 构建发布版本
+
+一条命令完成语义化版本判定、版本号同步、Windows 打包与产物落盘：
+
+```bash
+npm run release
+```
+
+脚本 `scripts/release.mjs` 以 `scripts/release-state.json` 记录的**上次发布文件快照**为基线，对比当前工作区（含未提交改动），按改动情况自动决定版本增量：
+
+| 改动情况 | 增量 | 示例 |
+|---|---|---|
+| 新增 `src/` 文件、新增依赖、`feat:` 提交 | minor | 1.0.0 → 1.1.0 |
+| 修改 `src/`、`resources/`、构建配置或脚本、`fix:` 提交 | patch | 1.0.0 → 1.0.1 |
+| 删除 `src/` 文件、移除依赖、依赖主版本升级、`BREAKING CHANGE` 提交 | major | 1.0.0 → 2.0.0 |
+| 仅文档 / 宣传页 / 无改动 | 不变 | 1.0.0 → 1.0.0 |
+
+取所有命中规则中的最高级别；仅文档改动时仍会重新构建，但版本号不变。可用 `--patch` / `--minor` / `--major` 覆盖判定，`--dry-run` 只打印判定、不写文件也不构建。
+
+执行流程：
+
+1. 写回 `package.json` / `package-lock.json` 版本号（**在构建前**，确保 exe 内部版本正确）；
+2. `electron-vite build` + `electron-builder --win`，输出到全新临时目录（规避已有 `win-unpacked` 的删除拦截），自动使用国内 Electron 镜像；
+3. 把 NSIS 安装版与便携版以稳定名复制到 `site/downloads/Notely-Setup.exe` 与 `Notely-Portable.exe`；
+4. 用实测体积刷新 `site/index.html` 的 `RELEASE` 常量与静态占位文案、`README.md` 的版本号与体积；
+5. 更新发布快照（在所有写回完成后计算，避免写回本身被误判为下次发布的改动）。
+
+> 快照对文本文件统一 CRLF→LF 后计算哈希、二进制按原始字节计算，不受 Windows 行尾差异影响。发布完成后提交改动并部署站点即可。临时目录 `.release-tmp/` 已加入 `.gitignore`；若环境的回收站保护拦截自动清理，手动删除即可。
+
+---
+
 ## 目录结构
 
 ```
@@ -115,7 +147,10 @@ notely/
 ├── electron.vite.config.js       # main / preload / renderer 三端构建配置
 ├── package.json                 # 脚本与 electron-builder 配置
 ├── prototype.html               # 单文件交互原型（重构设计基准，双击可开）
-├── scripts/watch.mjs            # fs.watch 自动重建脚本
+├── scripts/
+│   ├── watch.mjs                # fs.watch 自动重建脚本
+│   ├── release.mjs              # 「构建发布版本」：语义化版本判定 + 打包到 site/downloads
+│   └── release-state.json       # 上次发布的文件快照（自动维护，勿手改）
 ├── resources/
 │   ├── icon.png                 # 应用图标（PNG）
 │   └── icon.ico                 # Windows 打包图标（ICO 容器）
@@ -137,8 +172,8 @@ notely/
     ├── index.html               # 中英双语宣传页（单文件，自包含）
     ├── icon.png
     ├── vercel.json              # Vercel 静态配置
-    ├── .vercelignore            # 排除 downloads/
-    └── downloads/               # 待上传至 GitHub Releases 的安装包（大文件，不入库）
+    ├── .vercelignore            # 部署包含规则说明（downloads/ 必须包含）
+    └── downloads/               # 随站点部署的两个 exe（稳定文件名，入库）
 ```
 
 ---
@@ -161,7 +196,7 @@ v1.0.0 提供两种 Windows 版本：
 
 > 应用暂未配置代码签名证书，Windows 首次运行可能弹出 SmartScreen 提示，选择「更多信息 → 仍要运行」即可。请仅从本站下载安装包。
 >
-> 升级客户端：本地 `npm run dist:win` → 把 `dist/` 下两个 exe 复制到 `site/downloads/`，覆盖同名文件（`Notely-Setup.exe` / `Notely-Portable.exe`）→ 同步修改 `site/index.html` 脚本顶部的 `RELEASE` 常量（`tag`、两个 `size`，可选 `date`）→ 提交并重新部署。文件名保持不变，页面无需改链接。
+> 升级客户端：直接运行 `npm run release`（见[构建发布版本](#构建发布版本)），版本号、体积、更新日与两个 exe 会自动同步；文件名保持稳定，页面无需改链接。手动打包 `npm run dist:win` 仍是普通构建方式，产物落在 `dist/`，不会自动更新站点。
 
 ---
 
@@ -184,7 +219,7 @@ python -m http.server 8123 -d site
 2. Import Project，**Root Directory 填 `site`**，Framework Preset 选 Other；
 3. `site/vercel.json` 声明纯静态；`site/.vercelignore` 不排除任何文件，确保 `downloads/` 随页面一起上传。
 
-安装包**随站点部署**（合计约 168 MB），因此 `site/downloads/` 不能被 `.gitignore` 或 `.vercelignore` 排除。需注意两点：GitHub 单文件上限 100 MB（当前两个 exe 均低于该值，但会触发大文件警告），以及 Vercel Hobby 的 100 GB/月带宽——按每次约 90 MB 计算，约 1100 次下载即耗尽当月额度。若后续下载量增大，建议改用 Git LFS 或把安装包迁到对象存储 / GitHub Releases。
+安装包**随站点部署**（合计约 176 MB），因此 `site/downloads/` 不能被 `.gitignore` 或 `.vercelignore` 排除。需注意两点：GitHub 单文件上限 100 MB（当前两个 exe 均低于该值，但会触发大文件警告），以及 Vercel Hobby 的 100 GB/月带宽——按每次约 90 MB 计算，约 1100 次下载即耗尽当月额度。若后续下载量增大，建议改用 Git LFS 或把安装包迁到对象存储 / GitHub Releases。
 
 ---
 

@@ -1,0 +1,62 @@
+{
+  "version": "1.0.0",
+  "date": "2026-12-16",
+  "commit": "4fefd9e4438a444ae5681d242f58c5a7d158715f",
+  "deps": {
+    "dependencies": {
+      "localforage": "^1.10.0",
+      "marked": "^15.0.7",
+      "dompurify": "^3.2.4"
+    },
+    "devDependencies": {
+      "@tailwindcss/vite": "^4.1.11",
+      "@vitejs/plugin-vue": "^5.2.4",
+      "electron": "^35.2.1",
+      "electron-builder": "^26.0.12",
+      "electron-vite": "^3.1.0",
+      "tailwindcss": "^4.1.11",
+      "vite": "^6.3.5",
+      "vue": "^3.5.17"
+    }
+  },
+  "sizes": {
+    "setup": 91780826,
+    "portable": 84320417
+  },
+  "files": {
+    ".gitignore": "4810459303f8189f",
+    "README.md": "463d545e3988d5b6",
+    "electron.vite.config.js": "7a659b037bfe8ced",
+    "package-lock.json": "85cee21dc9fc7bf6",
+    "package.json": "2c21be7e702fb803",
+    "prototype.html": "bd5b5332f37e6e22",
+    "resources/icon.ico": "3ae033bf5fb46ec0",
+    "resources/icon.png": "fb12c547aeb140ce",
+    "scripts/watch.mjs": "72304754cafc9df7",
+    "site/.vercelignore": "59e4c446b99eeb00",
+    "site/icon.png": "fb12c547aeb140ce",
+    "site/index.html": "7a1464cedea31e7f",
+    "site/vercel.json": "f02d987c664b8d34",
+    "src/main/index.js": "fa7147b590badfc7",
+    "src/preload/index.js": "dbc348b99606e522",
+    "src/renderer/index.html": "1b619a140a95b984",
+    "src/renderer/public/icon.png": "fb12c547aeb140ce",
+    "src/renderer/public/manifest.webmanifest": "d25370117971b539",
+    "src/renderer/public/sw.js": "5e54124799cdd27d",
+    "src/renderer/src/App.vue": "47727433865e9023",
+    "src/renderer/src/assets/css/main.css": "953efdb333c05df1",
+    "src/renderer/src/components/NoteCard.vue": "62754ec8834dc6d2",
+    "src/renderer/src/components/NoteEditor.vue": "f45cf3f5cdbda9d8",
+    "src/renderer/src/components/NotesGrid.vue": "ad7fa3e6d3302827",
+    "src/renderer/src/components/NotesList.vue": "48369b2b5c9c5a55",
+    "src/renderer/src/components/SettingsPanel.vue": "c2b3c740d600af47",
+    "src/renderer/src/components/Sidebar.vue": "1fd3593fe9691b7a",
+    "src/renderer/src/components/TitleBar.vue": "ac3e973eb6d41e0a",
+    "src/renderer/src/components/ViewControls.vue": "a3dd2917d749c673",
+    "src/renderer/src/main.js": "b7543921ea0fc5d3",
+    "src/renderer/src/store/noteStore.js": "2e77fb9aad5cd2ef",
+    "src/renderer/src/utils/constants.js": "960e51464c67891e",
+    "src/renderer/src/utils/markdown.js": "f1b549e295ca885d",
+    "src/renderer/src/utils/platform.js": "474176f83b313694"
+  }
+}

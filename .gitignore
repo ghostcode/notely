@@ -14,3 +14,4 @@ gen_icon.py
 /dist-build
 /dist-new
 /dist-final
+/.release-tmp
